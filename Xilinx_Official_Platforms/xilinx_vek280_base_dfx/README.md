@@ -42,7 +42,7 @@ Each of VEK280's three dual-channel LPDDR4-3733 controllers is exposed as an ind
 - **LUTs / FFs**: 503,040 LUTs / 1,006,080 FFs (**96.61%** of `xcve2802`)
 - **BRAM36 / URAM288 / DSP58**: 600 / 264 / 1,312 (**100%** of `xcve2802`)
 - **AIE-ML**: 304 cores / 76 mem tiles / 38 columns (**100%**)
-- **PL NoC**: 19/21 `NOC_NMU512` & `NOC_NSU512` (**90.48%**, 7 free PL NMUs beyond the 12 base INI ports)
+- **PL NoC**: 19/21 `NOC_NMU512` & `NOC_NSU512` (**90.48%**, all 19 PL NMUs free via `NUM_SI=0` on `LPDDRNoC0/1/2`)
 
 ### Clocks, Interrupts, and AIE-ML
 

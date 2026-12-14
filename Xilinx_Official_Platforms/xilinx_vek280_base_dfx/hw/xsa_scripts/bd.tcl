@@ -48,14 +48,19 @@ instantiate_example_design -template xilinx.com:design:versal_dfx_platform:1.0 -
 
 # 2. Update VitisRegion.bd:
 #    - Fix LPDDR0 DDR_LOW1 aperture (AR76830: 0x8_8000_0000 .. 0x8_FFFF_FFFF)
-#    - Add independent LPDDRNoC1 (sptag "LPDDR1", 0x500_0000_0000 4G) and
-#      LPDDRNoC2 (sptag "LPDDR2", 0x600_0000_0000 4G)
+#    - Remove CED's 4 pre-instantiated dummy S00..S03_AXI NMUs from LPDDRNoC0
+#      (NUM_SI=0, NUM_CLKS=0) and create LPDDRNoC1 (LPDDR1) and LPDDRNoC2 (LPDDR2)
+#      with NUM_SI=0, NUM_CLKS=0 as well. This frees all 19 PL NOC_NMU512 sites in
+#      rp.hpfm (xd:nocPlNmu=19 instead of 7), preventing v++ cfgen from muxing
+#      kernel ports through 2:1 SmartConnects onto a single NMU and eliminating
+#      unused dummy NMUs during kernel linking.
 #    - Set PFM_NAME
 open_bd_design [get_files VitisRegion.bd]
 
 for {set i 0} {$i < 4} {incr i} {
   set_property APERTURES {{0x0 2G} {0x8_8000_0000 2G}} [get_bd_intf_ports LPDDR0_${i}]
 }
+set_property -dict [list CONFIG.NUM_SI {0} CONFIG.NUM_CLKS {0}] [get_bd_cells /LPDDRNoC0]
 
 foreach {bank_idx noc_name sptag aperture} {
   1 LPDDRNoC1 LPDDR1 {{0x500_0000_0000 4G}}
@@ -75,23 +80,16 @@ foreach {bank_idx noc_name sptag aperture} {
 
   create_bd_cell -type ip -vlnv xilinx.com:ip:axi_noc ${noc_name}
   set_property -dict [list \
-    CONFIG.NUM_CLKS {1} \
+    CONFIG.NUM_CLKS {0} \
     CONFIG.NUM_MI {0} \
     CONFIG.NUM_NMI {4} \
-    CONFIG.NUM_SI {4} \
+    CONFIG.NUM_SI {0} \
   ] [get_bd_cells ${noc_name}]
 
   for {set i 0} {$i < 4} {incr i} {
     set_property -dict [list CONFIG.INI_STRATEGY {load}] [get_bd_intf_pins /${noc_name}/M0${i}_INI]
-    set_property -dict [list \
-      CONFIG.CONNECTIONS "M0${i}_INI { read_bw {128} write_bw {128} }" \
-      CONFIG.DEST_IDS {} \
-      CONFIG.CATEGORY {pl} \
-    ] [get_bd_intf_pins /${noc_name}/S0${i}_AXI]
     connect_bd_intf_net [get_bd_intf_ports LPDDR${bank_idx}_${i}] [get_bd_intf_pins ${noc_name}/M0${i}_INI]
   }
-  set_property -dict [list CONFIG.ASSOCIATED_BUSIF {S00_AXI:S01_AXI:S02_AXI:S03_AXI}] [get_bd_pins /${noc_name}/aclk0]
-  connect_bd_net [get_bd_ports ExtClk] [get_bd_pins ${noc_name}/aclk0]
 
   set pfm_ports [dict create]
   for {set p 0} {$p < 28} {incr p} {
