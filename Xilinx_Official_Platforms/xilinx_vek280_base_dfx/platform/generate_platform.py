@@ -37,11 +37,10 @@ try:
 
     desc = (
         "A base Dynamic Function eXchange (DFX) platform targeting the VEK280 "
-        "Versal AI Edge evaluation kit (xcve2802). Includes all 3 dual-channel "
-        "LPDDR4-3733 controllers (12 GB total: 4 GB LPDDR0 + 8 GB 2-MC interleaved "
-        "LPDDR12, ~80 GB/s usable aggregate DDR bandwidth), 304 AI Engine-ML tiles "
-        "(38 columns), 1312 DSP58 engines, Dual-Core Arm Cortex-A72, and Dual-Core "
-        "Cortex-R5."
+        "Versal AI Edge evaluation kit (xcve2802). Includes 3 independent dual-channel "
+        "LPDDR4-3733 controllers (12 GB total: 4 GB LPDDR0 + 4 GB LPDDR1 + 4 GB LPDDR2, "
+        "88.7 GB/s aggregate raw DDR peak), 304 AI Engine-ML tiles (38 columns), "
+        "1312 DSP58 engines, Dual-Core Arm Cortex-A72, and Dual-Core Cortex-R5."
     )
 
     platform = client.create_platform_component(
