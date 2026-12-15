@@ -10,8 +10,8 @@
 #   - LPDDR0 (default_mem, trip1 / DDRMC_X0Y0, 4 GB): 0x0 (2G) + 0x8_8000_0000 (2G)
 #   - LPDDR1 (lpddr1_mem,  trip2 / DDRMC_X1Y0, 4 GB): 0x500_0000_0000 (4G, DDR_CH1)
 #   - LPDDR2 (lpddr2_mem,  trip3 / DDRMC_X2Y0, 4 GB): 0x600_0000_0000 (4G, DDR_CH2)
-# Each controller enables 256-byte dual-channel interleaving
-# (MC_CHANNEL_INTERLEAVING=true, MC_CH_INTERLEAVING_SIZE=256_Bytes) and LPDDR4
+# Each controller enables 4 KB dual-channel interleaving
+# (MC_CHANNEL_INTERLEAVING=true, MC_CH_INTERLEAVING_SIZE=4K_Bytes) and LPDDR4
 # per-bank refresh (MC_LPDDR4_REFRESH_TYPE=PER_BANK), and exposes 4 PL INIs
 # (28 S_AXI_NOC ports via PFM).
 
@@ -110,7 +110,7 @@ save_bd_design
 # 3. Update top-level vitis_design.bd:
 #    - Upgrade VitisRegion BDC so LPDDR1_0..3 and LPDDR2_0..3 pins appear
 #    - Add lpddr1_mem (trip2 / DDR_CH1, 4 GB) and lpddr2_mem (trip3 / DDR_CH2, 4 GB)
-#    - Enable 256-byte dual-channel interleaving and PER_BANK refresh on all 3 MCs
+#    - Enable 4 KB dual-channel interleaving and PER_BANK refresh on all 3 MCs
 #    - Wire ps_noc and VitisRegion INIs to all 3 controllers
 open_bd_design [get_files vitis_design.bd]
 # Temporarily unfreeze VitisRegion BDC boundary so the new LPDDR1_0..3 and LPDDR2_0..3
@@ -122,7 +122,7 @@ set_property -dict [list CONFIG.ENABLE_DFX {true} CONFIG.LOCK_PROPAGATE {true}] 
 # Configure default_mem (trip1 / LPDDR0)
 set_property -dict [list \
   CONFIG.MC_CHANNEL_INTERLEAVING {true} \
-  CONFIG.MC_CH_INTERLEAVING_SIZE {256_Bytes} \
+  CONFIG.MC_CH_INTERLEAVING_SIZE {4K_Bytes} \
   CONFIG.MC_LPDDR4_REFRESH_TYPE {PER_BANK} \
 ] [get_bd_cells /default_mem]
 
@@ -135,7 +135,7 @@ set_property -dict [list \
   CONFIG.MC_CHAN_REGION0 {DDR_CH1} \
   CONFIG.MC_CHAN_REGION1 {NONE} \
   CONFIG.MC_CHANNEL_INTERLEAVING {true} \
-  CONFIG.MC_CH_INTERLEAVING_SIZE {256_Bytes} \
+  CONFIG.MC_CH_INTERLEAVING_SIZE {4K_Bytes} \
   CONFIG.MC_LPDDR4_REFRESH_TYPE {PER_BANK} \
   CONFIG.NUM_MCP {4} \
   CONFIG.NUM_MI {0} \
@@ -152,7 +152,7 @@ set_property -dict [list \
   CONFIG.MC_CHAN_REGION0 {DDR_CH2} \
   CONFIG.MC_CHAN_REGION1 {NONE} \
   CONFIG.MC_CHANNEL_INTERLEAVING {true} \
-  CONFIG.MC_CH_INTERLEAVING_SIZE {256_Bytes} \
+  CONFIG.MC_CH_INTERLEAVING_SIZE {4K_Bytes} \
   CONFIG.MC_LPDDR4_REFRESH_TYPE {PER_BANK} \
   CONFIG.NUM_MCP {4} \
   CONFIG.NUM_MI {0} \
@@ -209,7 +209,7 @@ foreach mc_cell {default_mem lpddr1_mem lpddr2_mem} {
   set sz  [get_property CONFIG.MC_CH_INTERLEAVING_SIZE [get_bd_cells /${mc_cell}]]
   set rf  [get_property CONFIG.MC_LPDDR4_REFRESH_TYPE [get_bd_cells /${mc_cell}]]
   set nmc [get_property CONFIG.NUM_MC [get_bd_cells /${mc_cell}]]
-  if {$en ne "true" || $sz ne "256_Bytes" || $rf ne "PER_BANK" || $nmc ne "1"} {
+  if {$en ne "true" || $sz ne "4K_Bytes" || $rf ne "PER_BANK" || $nmc ne "1"} {
     error "ERROR: /${mc_cell} unexpected MC settings: NUM_MC=$nmc CH_INT=$en CH_SZ=$sz REF=$rf"
   }
   puts "INFO: (VEK280 DFX) Verified /${mc_cell}: NUM_MC=$nmc MC_CHANNEL_INTERLEAVING=$en MC_CH_INTERLEAVING_SIZE=$sz MC_LPDDR4_REFRESH_TYPE=$rf"

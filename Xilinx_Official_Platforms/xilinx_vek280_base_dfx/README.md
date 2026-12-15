@@ -21,14 +21,14 @@ VEK280 has **three** independent dual-channel 64-bit (`2 × 32-bit`) LPDDR4-3733
 
 | Bank (`sptag`) | Hardware Triplet | Capacity | Address Map | Interleaving | Theoretical Peak | NoC Ports |
 | :--- | :--- | ---: | :--- | :--- | ---: | :--- |
-| **`LPDDR0`** (`default_mem`) | Triplet 1 (`DDRMC_X0Y0`) | 4 GB | `0x0` (2 GB OS) + `0x8_8000_0000` (2 GB `no-map`) | Dual-channel (`256_Bytes`, `PER_BANK` refresh) | **29.57 GB/s** | 28 `S_AXI_NOC` via 4 INI (`MC_0..MC_3`) |
-| **`LPDDR1`** (`lpddr1_mem`) | Triplet 2 (`DDRMC_X1Y0`) | 4 GB | `0x500_0000_0000` (4 GB `no-map`, `DDR_CH1`) | Dual-channel (`256_Bytes`, `PER_BANK` refresh) | **29.57 GB/s** | 28 `S_AXI_NOC` via 4 INI (`MC_0..MC_3`) |
-| **`LPDDR2`** (`lpddr2_mem`) | Triplet 3 (`DDRMC_X2Y0`) | 4 GB | `0x600_0000_0000` (4 GB `no-map`, `DDR_CH2`) | Dual-channel (`256_Bytes`, `PER_BANK` refresh) | **29.57 GB/s** | 28 `S_AXI_NOC` via 4 INI (`MC_0..MC_3`) |
+| **`LPDDR0`** (`default_mem`) | Triplet 1 (`DDRMC_X0Y0`) | 4 GB | `0x0` (2 GB OS) + `0x8_8000_0000` (2 GB `no-map`) | Dual-channel (`4K_Bytes`, `PER_BANK` refresh) | **29.57 GB/s** | 28 `S_AXI_NOC` via 4 INI (`MC_0..MC_3`) |
+| **`LPDDR1`** (`lpddr1_mem`) | Triplet 2 (`DDRMC_X1Y0`) | 4 GB | `0x500_0000_0000` (4 GB `no-map`, `DDR_CH1`) | Dual-channel (`4K_Bytes`, `PER_BANK` refresh) | **29.57 GB/s** | 28 `S_AXI_NOC` via 4 INI (`MC_0..MC_3`) |
+| **`LPDDR2`** (`lpddr2_mem`) | Triplet 3 (`DDRMC_X2Y0`) | 4 GB | `0x600_0000_0000` (4 GB `no-map`, `DDR_CH2`) | Dual-channel (`4K_Bytes`, `PER_BANK` refresh) | **29.57 GB/s** | 28 `S_AXI_NOC` via 4 INI (`MC_0..MC_3`) |
 | **Total** | **3 × Dual-Ch LPDDR4** | **12 GB** | | | **88.71 GB/s (~80 GB/s usable)** | **84 `S_AXI_NOC` ports** (19 PL `NOC_NMU512` sites) |
 
 #### Achieving Peak Aggregate Bandwidth in Vitis Kernel Linking (`v++ -l`)
 Each of VEK280's three dual-channel LPDDR4-3733 controllers is exposed as an independent 4 GB bank (**`LPDDR0`**, **`LPDDR1`**, **`LPDDR2`**) with:
-- **`256_Bytes` dual-channel interleaving** (`CH_SEL` at bit 8), ensuring every 2 KB `NOC_NMU512` RROB window and 4 KB AXI burst stripes 50/50 across both 32-bit channels simultaneously;
+- **`4K_Bytes` dual-channel interleaving** (`CH_SEL` at bit 12), matching 4 KB AXI bursts so concurrent ports on a shared controller avoid fine-grain same-bank row-conflict thrashing on standard XRT BOs while still allowing bank/channel-separated buffers to saturate both 32-bit channels;
 - **`PER_BANK` LPDDR4 refresh**, eliminating the ~7.2% global all-bank refresh stall;
 - **Automatic column-local PL NMU placement** (`hw/data/place_nmus_local.tcl` via `platform.run.steps.place_design.tcl.pre`), aligning `LPDDRNoC0/1/2` NMUs bottom-up to VNoC columns `X0/X1/X2` (without overriding user `LOC`s or blocking overflow ports).
 
